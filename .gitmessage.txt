@@ -1,0 +1,9 @@
+# <type>(<portée>) : <description courte à l'impératif, en français>
+#
+# Types : feat, fix, docs, style, refactor, test, chore
+# Portées : auth, catalogue, lecon, recherche, interactions, admin, bdd, ui, infra
+#
+# Exemple :
+# feat(auth) : ajout de la page de connexion
+#
+# Corps (facultatif) : expliquer le pourquoi, ligne vide après le titre.

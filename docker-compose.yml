@@ -1,0 +1,57 @@
+# Environnement de développement Savoir+
+# Démarrage complet en une commande :  docker compose up --build
+# Arrêt :                              docker compose down
+# Réinitialisation (efface la base) :  docker compose down -v
+
+name: savoirplus
+
+services:
+  postgres:
+    image: postgres:16-alpine
+    container_name: savoirplus-db
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: ${DB_NAME:-savoir}
+      POSTGRES_USER: ${DB_USER:-savoir}
+      POSTGRES_PASSWORD: ${DB_PASSWORD:-savoir}
+    ports:
+      - "5432:5432"
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${DB_USER:-savoir} -d ${DB_NAME:-savoir}"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+
+  backend:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    container_name: savoirplus-backend
+    restart: unless-stopped
+    depends_on:
+      postgres:
+        condition: service_healthy
+    environment:
+      # Dans le réseau Docker, la base est joignable par son nom de service
+      DB_URL: jdbc:postgresql://postgres:5432/${DB_NAME:-savoir}
+      DB_USER: ${DB_USER:-savoir}
+      DB_PASSWORD: ${DB_PASSWORD:-savoir}
+      SERVER_PORT: 8080
+    ports:
+      - "8080:8080"
+
+  # Frontend : à activer quand le framework sera choisi (voir CONTRIBUTING.md).
+  # Le dépôt savoir-plus-frontend est attendu à côté de celui-ci, dans le même dossier parent.
+  # frontend:
+  #   build:
+  #     context: ../savoir-plus-frontend
+  #   container_name: savoirplus-frontend
+  #   depends_on:
+  #     - backend
+  #   ports:
+  #     - "5173:80"
+
+volumes:
+  pgdata:
