@@ -1,0 +1,56 @@
+spring:
+  application:
+    name: auth-service
+  # Base de données Supabase (voir docs/architecture/final-architecture.md)
+  # Overridable via env par l'environnement de déploiement
+  datasource:
+    url: ${DB_URL:jdbc:postgresql://localhost:5432/savoirplus_auth}
+    username: ${DB_USER:savoir}
+    password: ${DB_PASSWORD:savoir}
+  jpa:
+    hibernate:
+      # Flyway gère le schéma — JPA ne doit JAMAIS le gérer
+      ddl-auto: validate
+    open-in-view: false
+    properties:
+      hibernate:
+        format_sql: false
+  # Flyway applique db/migration/V1__init.sql au démarrage
+  flyway:
+    enabled: true
+    locations: classpath:db/migration
+    # La maintenance est faite par le service owner, pas JPA
+    # baselineOnMigrate pour les bases existantes
+    baseline-on-migrate: true
+
+eureka:
+  client:
+    service-url:
+      defaultZone: ${EUREKA_URL:http://localhost:8761/eureka/}
+    registry-fetch-interval-seconds: 10
+
+server:
+  port: ${SERVER_PORT:8081}
+  servlet:
+    encoding:
+      charset: UTF-8
+      force: true
+
+# Encodage et langue
+spring.messages.encoding: UTF-8
+
+# Actuator : /actuator/health uniquement (pas /env, pas de dump)
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health
+  endpoint:
+    health:
+      show-details: when-authorized
+
+# Logging applicatif minimal — Zéro trace sur logs partagés
+logging:
+  level:
+    root: INFO
+    cm.savoirplus.auth: DEBUG

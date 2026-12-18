@@ -1,0 +1,37 @@
+server:
+  port: ${SERVER_PORT:8888}
+  servlet:
+    encoding:
+      charset: UTF-8
+      force: true
+
+spring:
+  application:
+    name: config-server
+  cloud:
+    config:
+      server:
+        encrypt: false
+        # Local default branch for this environment
+        native:
+          search-locations: classpath:/config
+
+# Discovery Eureka — s'enregistre au démarrage
+eureka:
+  client:
+    service-url:
+      defaultZone: ${EUREKA_URL:http://localhost:8761/eureka/}
+
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health
+  endpoint:
+    health:
+      show-details: when-authorized
+
+logging:
+  level:
+    root: INFO
+    cm.savoirplus.config: DEBUG

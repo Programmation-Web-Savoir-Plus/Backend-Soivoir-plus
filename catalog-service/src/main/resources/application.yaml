@@ -1,0 +1,48 @@
+spring:
+  application:
+    name: catalog-service
+  # Base de données (env override en prod)
+  datasource:
+    url: ${DB_URL:jdbc:postgresql://localhost:5432/savoirplus_catalog}
+    username: ${DB_USER:savoir}
+    password: ${DB_PASSWORD:savoir}
+  jpa:
+    hibernate:
+      # Flyway gère le schéma — JPA ne doit JAMAIS le gérer
+      ddl-auto: validate
+    open-in-view: false
+  flyway:
+    enabled: true
+    locations: classpath:db/migration
+    baseline-on-migrate: true
+
+server:
+  port: ${SERVER_PORT:8082}
+  servlet:
+    encoding:
+      charset: UTF-8
+      force: true
+
+spring.messages.encoding: UTF-8
+
+# Discovery Eureka — s'enregistre au démarrage
+eureka:
+  client:
+    service-url:
+      defaultZone: ${EUREKA_URL:http://localhost:8761/eureka/}
+    registry-fetch-interval-seconds: 10
+
+# Actuator : /actuator/health uniquement
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health
+  endpoint:
+    health:
+      show-details: when-authorized
+
+logging:
+  level:
+    root: INFO
+    cm.savoirplus.catalog: DEBUG
